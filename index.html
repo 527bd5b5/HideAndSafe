@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+
+<html lang="ja-JP">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no" />
+        <title>Hide And Safe</title>
+        <link href="style.css" rel="stylesheet" />
+    </head>
+    <body>
+        <div id="view-wrapper">
+            <div id="view-tooltip" class="hide">左クリックで範囲を選択して効果を適用します。</div>
+            <canvas id="view" class="hide" width="0" height="0"></canvas>
+            <canvas id="view-over" width="0" height="0"></canvas>
+        </div>
+        <div id="panel" class="hide">
+            <div>
+                <button id="select-blur" class="button-select active" onclick="toolMode.change(0)">ぼかし</button>
+                <input id="blur-amount" class="amount-control" type="range" min="3" max="15" step="2" value="3" />
+            </div>
+            <div>
+                <button id="select-mosaic" class="button-select" onclick="toolMode.change(1)">モザイク</button>
+                <input id="mosaic-amount" class="amount-control" type="range" min="2" max="100" step="1" value="16" />
+            </div>
+            <div>
+                <button id="select-black" class="button-select" onclick="toolMode.change(2)">黒塗り</button>
+            </div>
+            <div>
+                <button id="undo" class="button-act" onclick="context.undo()" disabled="true">元に戻す</button>
+                <button id="redo" class="button-act" onclick="context.redo()" disabled="true">やり直す</button>
+            </div>
+            <div class="space"></div>
+            <div>
+                <label id="browse-bottom" class="button-act" for="browse">
+                    読込
+                    <input id="browse" type="file" accept="image/*" />
+                </label>
+                <button id="save" class="button-act" onclick="saveImageFile()">保存</button>
+            </div>
+        </div>
+        <div id="drop-area">ドロップして画像ファイルを読み込む</div>
+        <div id="splash">
+            <div id="title">
+                <div class="main">安全第一</div>
+                <div class="sub">
+                    &#x3000;<strong>理論的</strong> に <strong>復元不可能</strong> な <em>ぼかし</em> や <em>モザイク</em> を適用します。
+                </div>
+            </div>
+            <label id="browse-center" class="button-act" for="browse">画像ファイルを読み込む</label>
+            <div id="note">
+                ※ 読み込まれた画像は外部に送信されません。<br />
+                ※ 高解像度の画像は処理が重くなる場合があります。<br />
+                ※ モバイル端末には対応していません。
+            </div>
+        </div>
+        <script src="script.js"></script>
+    </body>
+</html>
