@@ -426,29 +426,34 @@ function setImageFile(file) {
 
     const fileReader = new FileReader();
 
-    fileReader.onload = (event) => {
-        context.name = file.name.substring(0, file.name.lastIndexOf("."));
+    fileReader.onload = (event) =>
+        setImageData(event.target.result, file.name.substring(0, file.name.lastIndexOf(".")));
 
-        context.image = new Image();
-        context.image.src = event.target.result;
-
-        context.image.addEventListener("load", () => {
-            context.set();
-
-            document.getElementById("splash").classList.add("hide");
-            document.getElementById("panel").classList.remove("hide");
-            document.getElementById("view").classList.remove("hide");
-            document.getElementById("view-tooltip").classList.remove("hide");
-        });
-
-        document.getElementById("browse").value = "";
-    };
-
-    fileReader.onerror = (event) => {
+    fileReader.onerror = (event) =>
         alert("画像ファイルの読み込みに失敗しました。");
-    };
 
     fileReader.readAsDataURL(file);
+}
+
+function setImageData(data, name = "image") {
+    if (!data)
+        return;
+
+    context.name = name;
+
+    context.image = new Image();
+    context.image.src = data;
+
+    context.image.addEventListener("load", () => {
+        context.set();
+
+        document.getElementById("splash").classList.add("hide");
+        document.getElementById("panel").classList.remove("hide");
+        document.getElementById("view").classList.remove("hide");
+        document.getElementById("view-tooltip").classList.remove("hide");
+    });
+
+    document.getElementById("browse").value = "";
 }
 
 function saveImageFile() {
@@ -461,6 +466,98 @@ function saveImageFile() {
 }
 
 document.getElementById("browse").addEventListener("change", (event) => setImageFile(event.target.files[0]));
+
+/* -----------------------------------------------------------------------------
+ファイル読込・保存イベント（クリップボード関連）
+----------------------------------------------------------------------------- */
+
+const contentEditableElement = document.getElementById("drop-area");
+const previewAreaElement = document.getElementById("preview-area");
+const previewElement = document.getElementById("preview");
+
+async function setImageFromClipboard() {
+    if (navigator.clipboard) {
+        // ローカル・HTTPS環境用
+
+        try {
+            const items = await navigator.clipboard.read();
+
+            if (!items || items.length == 0 || !items[0].types.includes("image/png")) {
+                alert("クリップボードに画像がありません。");
+
+                return;
+            }
+
+            setImageData(URL.createObjectURL(await items[0].getType("image/png")));
+        } catch (error) {
+            alert("クリップボードを読み取る権限がありません。");
+
+            console.error(error);
+        }
+    } else {
+        // HTTP環境用
+
+        contentEditableElement.focus();
+
+        if (!document.execCommand("paste", false))
+            alert("貼り付けを実行する権限がありません。");
+    }
+}
+
+function saveImageToClipboard() {
+    if (navigator.clipboard) {
+        // ローカル・HTTPS環境用
+
+        context.element.view.toBlob(async (blob) => {
+            await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+
+            alert("クリップボードに画像をコピーしました。");
+        });
+    } else {
+        // HTTP環境用
+
+        previewElement.src = context.element.view.toDataURL("image/png");
+
+        previewAreaElement.classList.remove("hide");
+    }
+}
+
+function closePreviewArea() {
+    previewAreaElement.classList.add("hide");
+}
+
+contentEditableElement.addEventListener("input", (event) => {
+    // Firefox用
+
+    const divElement = document.createElement("div");
+
+    divElement.innerHTML = this.innerHTML;
+
+    const imageElement = divElement.querySelector("img");
+
+    if (imageElement)
+        setImageData(imageElement.src);
+
+    contentEditableElement.innerHTML = "";
+});
+
+contentEditableElement.addEventListener("paste", (event) => {
+    // Google Chrome用
+
+    if (
+        !event.clipboardData ||
+        !event.clipboardData.types ||
+        event.clipboardData.types.length == 0 ||
+        event.clipboardData.types[0] != "Files"
+    )
+        return true;
+
+    setImageFile(event.clipboardData.items[0].getAsFile());
+
+    contentEditableElement.innerHTML = "";
+});
+
+document.addEventListener("copy", (event) => saveImageToClipboard());
 
 /* -----------------------------------------------------------------------------
 キャンバス操作イベント

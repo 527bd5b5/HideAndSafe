@@ -10,6 +10,8 @@
     --color-gray: #888;
     --color-checkered-pattern-1: hsl(0, 0%, 90%);
     --color-checkered-pattern-2: hsl(0, 0%, 95%);
+    --color-over-area-background-1: hsl(0, 0%, 90%, 75%);
+    --color-over-area-background-2: hsl(0, 0%, 95%, 75%);
 }
 html,
 body {
@@ -70,10 +72,10 @@ body {
     opacity: 0;
 }
 #view {
-    border: solid 1px black;
     position: absolute;
     top: 31px;
     left: 31px;
+    border: solid 1px black;
 }
 #view.hide {
     border: solid 1px transparent;
@@ -258,10 +260,15 @@ body {
     font-style: normal;
     font-weight: 600;
 }
-#browse-center {
+#splash > .controls {
+    display: flex;
+    gap: 16px;
+}
+#browse-center,
+#paste-center {
     pointer-events: fill;
 }
-#note {
+#splash > .note {
     font-size: 12px;
 }
 @media screen and (max-width: 720px) {
@@ -294,6 +301,9 @@ body {
     transition: 0.25s;
     animation: drop-area-animation 2.5s infinite;
 }
+#drop-area::before {
+    content: 'ドロップして画像ファイルを読み込む';
+}
 #drop-area.active {
     z-index: 1;
     opacity: 1;
@@ -302,14 +312,50 @@ body {
 @keyframes drop-area-animation {
     0% {
         color: var(--color-orange-1);
-        background-color: hsl(0, 0%, 90%, 75%);
+        background-color: var(--color-over-area-background-1);
     }
     50% {
         color: var(--color-orange-2);
-        background-color: hsl(0, 0%, 95%, 75%);
+        background-color: var(--color-over-area-background-2);
     }
     100% {
         color: var(--color-orange-1);
-        background-color: hsl(0, 0%, 90%, 75%);
+        background-color: var(--color-over-area-background-1);
     }
+}
+
+/* -----------------------------------------------------------------------------
+プレビューエリア
+----------------------------------------------------------------------------- */
+
+#preview-area {
+    z-index: 3;
+    pointer-events: fill;
+    user-select: none;
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    gap: 16px;
+    font-weight: 600;
+    font-size: 24px;
+    background-color: var(--color-over-area-background-1);
+    opacity: 1;
+    transition: 0.25s;
+}
+#preview-area.hide {
+    pointer-events: none;
+    opacity: 0;
+    transition: 0.25s;
+}
+#preview {
+    width: auto;
+    height: 50%;
+    border: solid 1px black;
+    vertical-align: bottom;
 }

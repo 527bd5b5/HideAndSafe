@@ -35,10 +35,19 @@
                     読込
                     <input id="browse" type="file" accept="image/*" />
                 </label>
+                <button id="paste" class="button-act" onclick="setImageFromClipboard()">ペースト</button>
+            </div>
+            <div>
                 <button id="save" class="button-act" onclick="saveImageFile()">保存</button>
+                <button id="copy" class="button-act" onclick="saveImageToClipboard()">コピー</button>
             </div>
         </div>
-        <div id="drop-area">ドロップして画像ファイルを読み込む</div>
+        <div id="drop-area" contenteditable="true"></div>
+        <div id="preview-area" class="hide">
+            <img id="preview" />
+            右クリックで画像をクリップボードにコピーしてください。
+            <button class="button-act" onclick="closePreviewArea()">閉じる</button>
+        </div>
         <div id="splash">
             <div id="title">
                 <div class="main">安全第一</div>
@@ -46,8 +55,11 @@
                     &#x3000;<strong>理論的</strong> に <strong>復元不可能</strong> な <em>ぼかし</em> や <em>モザイク</em> を適用します。
                 </div>
             </div>
-            <label id="browse-center" class="button-act" for="browse">画像ファイルを読み込む</label>
-            <div id="note">
+            <div class="controls">
+                <label id="browse-center" class="button-act" for="browse">画像ファイルを読み込む</label>
+                <button id="paste-center" class="button-act" onclick="setImageFromClipboard()">クリップボードから貼り付け</button>
+            </div>
+            <div class="note">
                 ※ 読み込まれた画像は外部に送信されません。<br />
                 ※ 高解像度の画像は処理が重くなる場合があります。<br />
                 ※ モバイル端末には対応していません。
